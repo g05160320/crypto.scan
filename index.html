@@ -536,6 +536,7 @@
           <option value="filter">突破篩選</option>
           <option value="scan">全標的</option>
           <option value="pullback">發散回調</option>
+          <option value="pullbackBreakout">發散回調突破</option>
         </select>
       </div>
 
@@ -955,7 +956,7 @@
     let observer = null;
 
     async function fetchKlines(symbol, interval, limit = KLINE_LIMIT) {
-      if (currentMode === "pullback") limit = PULLBACK_LIMIT;
+      if (currentMode === "pullback" || currentMode === "pullbackBreakout") limit = PULLBACK_LIMIT;
       const key = `${currentExchange}_${symbol}_${interval}_${limit}`;
       if (klinesCache.has(key)) return klinesCache.get(key);
       const cfg = EXCHANGE_CONFIG[currentExchange];
@@ -1102,14 +1103,26 @@
       return null;
     }
 
-    async function filterPullbackSymbols(symbols, interval) {
+    // 最新 K 線的 close 為交易所回傳當下的最新成交價（未收盤亦可）。
+    function isPullbackPriceBreakout(data) {
+      if (!data || data.length < 61) return false;
+      const ma = [30, 45, 60].map(period => calcMA(data, period));
+      const previousMax = Math.max(...ma.map(series => series[series.length - 2].value));
+      const currentMax = Math.max(...ma.map(series => series[series.length - 1].value));
+      const previousClose = data[data.length - 2].close;
+      const currentPrice = data[data.length - 1].close;
+      return previousClose <= previousMax && currentPrice > currentMax;
+    }
+
+    async function filterPullbackSymbols(symbols, interval, requireBreakout = false) {
+      const modeName = requireBreakout ? "發散回調突破" : "發散回調";
       const result=[]; let checked=0, failed=0;
       for (const sym of symbols) {
         try {
           const data=await fetchKlines(sym,interval,PULLBACK_LIMIT);
-          if (calcPullbackState(data)) result.push(sym);
-        } catch(e) { failed++; console.error("發散回調篩選失敗：",sym,e); }
-        statusEl.textContent=`篩選（發散回調）中（${++checked} / ${symbols.length}，失敗 ${failed}）`;
+          if (calcPullbackState(data) && (!requireBreakout || isPullbackPriceBreakout(data))) result.push(sym);
+        } catch(e) { failed++; console.error(`${modeName}篩選失敗：`,sym,e); }
+        statusEl.textContent=`篩選（${modeName}）中（${++checked} / ${symbols.length}，失敗 ${failed}）`;
         await new Promise(r=>setTimeout(r,0));
       }
       return {result,failed};
@@ -1269,12 +1282,14 @@
         try { statusEl.textContent = "取得 24h 漲跌幅中…"; tickerMap = await cfg.fetch24hTickers(rawSymbols); }
         catch(e) { console.error("取得 24h 失敗：", e); tickerMap = {}; }
         let pullbackFailures = 0;
-        if (currentMode === "pullback") {
-          statusEl.textContent = `依 ${currentInterval} 篩選發散回調中…`;
-          const scanResult = await filterPullbackSymbols(rawSymbols, currentInterval);
+        if (currentMode === "pullback" || currentMode === "pullbackBreakout") {
+          const requireBreakout = currentMode === "pullbackBreakout";
+          const modeName = requireBreakout ? "發散回調突破" : "發散回調";
+          statusEl.textContent = `依 ${currentInterval} 篩選${modeName}中…`;
+          const scanResult = await filterPullbackSymbols(rawSymbols, currentInterval, requireBreakout);
           allSymbols = scanResult.result; pullbackFailures = scanResult.failed;
           if (!allSymbols.length) {
-            statusEl.textContent = `沒有找到符合發散回調條件的標的（請求失敗 ${pullbackFailures} 檔）。`;
+            statusEl.textContent = `沒有找到符合${modeName}條件的標的（請求失敗 ${pullbackFailures} 檔）。`;
             for (const child of Array.from(chartsEl.children)) { if (observer) observer.unobserve(child); unmountChart(child); }
             chartsEl.innerHTML = ""; isLoading = false; updatePaginationUI(); return;
           }
