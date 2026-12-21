@@ -592,7 +592,7 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     </div>
   </header>
 
-  <section class="summary"><div class="metric"><small>可掃描合約</small><strong id="total-count">—</strong><span>USDT 永續</span></div><div class="metric"><small>符合條件</small><strong id="match-count">—</strong><span>個標的</span></div><div class="metric"><small>最近掃描</small><strong id="last-scan">—</strong><span>本地時間</span></div></section><div class="activity" aria-live="polite"><div id="status">準備就緒，選擇交易所與時框後開始掃描。</div><div class="progress-track"><div class="progress-fill" id="progress"></div></div></div><div class="results-head"><h3>掃描結果</h3><div class="legend"><span><i style="background:#38bdf8"></i>MA30</span><span><i style="background:#fbbf24"></i>MA45</span><span><i style="background:#a78bfa"></i>MA60</span><span><i style="background:#ffd700"></i>放量</span></div></div><div id="charts"><div class="empty mode-intro"><div class="empty-icon">⌁</div><ul class="mode-list"><li><strong>發散回調</strong><span>短期內曾向上發散，目前均線正在收斂或已糾纏</span></li><li><strong>突破篩選</strong><span>近 10 根 K 線內出現近 120 根 K 線的最高價</span></li><li><strong>全標的</strong><span>顯示所有交易中的 USDT 本位永續合約，不套用技術篩選</span></li></ul></div></div>
+  <section class="summary"><div class="metric"><small>可掃描合約</small><strong id="total-count">—</strong><span>USDT 永續</span></div><div class="metric"><small>符合條件</small><strong id="match-count">—</strong><span>個標的</span></div><div class="metric"><small>掃描時間</small><strong id="last-scan">—</strong><span>本地時間</span></div></section><div class="activity" aria-live="polite"><div id="status">準備就緒，選擇交易所與時框後開始掃描。</div><div class="progress-track"><div class="progress-fill" id="progress"></div></div></div><div class="results-head"><h3>掃描結果</h3><div class="legend"><span><i style="background:#38bdf8"></i>MA30</span><span><i style="background:#fbbf24"></i>MA45</span><span><i style="background:#a78bfa"></i>MA60</span><span><i style="background:#ffd700"></i>放量</span></div></div><div id="charts"><div class="empty mode-intro"><div class="empty-icon">⌁</div><ul class="mode-list"><li><strong>發散回調</strong><span>短期內曾向上發散，目前均線正在收斂或已糾纏</span></li><li><strong>突破篩選</strong><span>近 10 根 K 線內出現近 120 根 K 線的最高價</span></li><li><strong>全標的</strong><span>顯示所有交易中的 USDT 本位永續合約，不套用技術篩選</span></li></ul></div></div>
 
   <button id="export-btn" type="button" disabled>輸出標的 (0)</button>
   <section id="export-panel" hidden aria-labelledby="export-title">
@@ -1166,7 +1166,8 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
       wrap.className = "chart-wrapper";
       const title = document.createElement("div"); title.className = "chart-title";
       const left  = document.createElement("div"); left.className  = "chart-title-left";
-      const symSpan = document.createElement("span"); symSpan.className = "chart-symbol"; symSpan.textContent = symbol;
+      const displaySymbol = symbol.replace(/-SWAP$/i, "");
+      const symSpan = document.createElement("span"); symSpan.className = "chart-symbol"; symSpan.textContent = displaySymbol;
       left.appendChild(symSpan);
       if (typeof changePct === "number" && !Number.isNaN(changePct)) {
         const pctSpan = document.createElement("span"); pctSpan.className = "chart-pct";
@@ -1182,10 +1183,10 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
       controls.className = "chart-title-right";
       const checkLabel = document.createElement("label");
       checkLabel.className = "symbol-check";
-      checkLabel.title = "勾選 " + symbol;
+      checkLabel.title = "勾選 " + displaySymbol;
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
-      checkbox.setAttribute("aria-label", "勾選 " + symbol);
+      checkbox.setAttribute("aria-label", "勾選 " + displaySymbol);
       checkbox.checked = selectedSymbols.has(symbol);
       wrap.classList.toggle("is-selected", checkbox.checked);
       checkbox.addEventListener("change", () => {
