@@ -511,6 +511,25 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
 
 
 .mode-intro{padding:32px 24px 36px}.mode-list{max-width:760px;margin:18px auto 0;padding:0;list-style:none;text-align:left}.mode-list li{display:grid;grid-template-columns:100px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid #2b313b;line-height:1.7}.mode-list li:last-child{border-bottom:0}.mode-list strong{color:#b8f36d;font-size:15px}.mode-list span{color:#a6adbc;font-size:14px}@media(max-width:639px){.mode-intro{padding:24px 18px}.mode-list li{grid-template-columns:1fr;gap:4px;padding:12px 0}}
+
+    /* 勾選及輸出 TradingView 標的 */
+    [hidden]{display:none!important}
+    .chart-title-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+    .symbol-check{display:flex;align-items:center;justify-content:center;width:32px;height:32px;cursor:pointer;border:1px solid #3d4653;border-radius:7px;background:#111419;flex-shrink:0}
+    .symbol-check input{width:20px;height:20px;margin:0;accent-color:#b8f36d;cursor:pointer}
+    .chart-wrapper.is-selected{border-color:#b8f36d}
+    #export-btn{position:fixed;left:12px;bottom:max(20px,env(safe-area-inset-bottom));z-index:210;min-height:44px;padding:10px 14px;background:#b8f36d;color:#17220e;border:1px solid #b8f36d;box-shadow:0 4px 20px rgba(0,0,0,.45);font-weight:700}
+    #export-btn:hover:not(:disabled){background:#cbff89;color:#17220e}
+    #export-btn:disabled{opacity:.8;background:#303640;color:#a6adbc;border-color:#404955}
+    #export-panel{max-width:1368px;margin:20px auto 32px;padding:24px;background:#191d24;border:1px solid #303640;border-radius:14px;scroll-margin-top:16px}
+    .export-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    .export-head h3{font-size:18px;margin:0}
+    .export-actions{display:flex;gap:8px;align-items:center}
+    #copy-symbols{background:#b8f36d;color:#17220e;border-color:#b8f36d;font-weight:700}
+    #export-value{display:block;width:100%;min-height:180px;resize:vertical;background:#111419;color:#e8edf5;border:1px solid #343b46;border-radius:9px;padding:14px;font:14px/1.8 var(--font-mono);overflow-wrap:anywhere}
+    #copy-status{min-height:22px;color:#b8f36d;margin:10px 0 0;font-size:13px}
+    @media(max-width:1440px){#export-panel{margin-left:36px;margin-right:36px}}
+    @media(max-width:639px){#export-panel{margin:16px 20px 32px;padding:16px}.chart-title-right{gap:7px}.symbol-check{width:30px;height:30px}#export-btn{left:8px;bottom:max(12px,env(safe-area-inset-bottom));font-size:13px;padding:8px 11px}.export-head{align-items:flex-start}.export-actions button{padding:9px 12px}}
 </style>
 </head>
 <body>
@@ -575,6 +594,18 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
 
   <section class="summary"><div class="metric"><small>可掃描合約</small><strong id="total-count">—</strong><span>USDT 永續</span></div><div class="metric"><small>符合條件</small><strong id="match-count">—</strong><span>個標的</span></div><div class="metric"><small>最近掃描</small><strong id="last-scan">—</strong><span>本地時間</span></div></section><div class="activity" aria-live="polite"><div id="status">準備就緒，選擇交易所與時框後開始掃描。</div><div class="progress-track"><div class="progress-fill" id="progress"></div></div></div><div class="results-head"><h3>掃描結果</h3><div class="legend"><span><i style="background:#38bdf8"></i>MA30</span><span><i style="background:#fbbf24"></i>MA45</span><span><i style="background:#a78bfa"></i>MA60</span><span><i style="background:#ffd700"></i>放量</span></div></div><div id="charts"><div class="empty mode-intro"><div class="empty-icon">⌁</div><ul class="mode-list"><li><strong>發散回調</strong><span>短期內曾向上發散，目前均線正在收斂或已糾纏</span></li><li><strong>突破篩選</strong><span>近 10 根 K 線內出現近 120 根 K 線的最高價</span></li><li><strong>全標的</strong><span>顯示所有交易中的 USDT 本位永續合約，不套用技術篩選</span></li></ul></div></div>
 
+  <button id="export-btn" type="button" disabled>輸出標的 (0)</button>
+  <section id="export-panel" hidden aria-labelledby="export-title">
+    <div class="export-head">
+      <h3 id="export-title">已勾選標的 <span id="export-count">0</span> 檔</h3>
+      <div class="export-actions">
+        <button id="back-to-charts" type="button">返回圖表</button>
+        <button id="copy-symbols" type="button">複製</button>
+      </div>
+    </div>
+    <textarea id="export-value" readonly spellcheck="false" aria-label="TradingView 匯入格式的標的清單"></textarea>
+    <p id="copy-status" role="status"></p>
+  </section>
   <footer id="bottom-nav">
     <button id="bottom-prev-btn" disabled>‹ 上頁</button>
     <span id="bottom-page-info">0 / 0</span>
@@ -957,6 +988,72 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     const modeSelect      = document.getElementById("mode");
     const exchangeSelect  = document.getElementById("exchange");
 
+    // 只保留本次掃描的勾選；翻頁或排序不會清除。
+    const selectedSymbols = new Set();
+    const exportBtn = document.getElementById("export-btn");
+    const exportPanel = document.getElementById("export-panel");
+    const exportValue = document.getElementById("export-value");
+    const copyStatus = document.getElementById("copy-status");
+    const bottomNav = document.getElementById("bottom-nav");
+    let exportOpen = false;
+
+    function tradingViewSymbol(exchange, symbol) {
+      const prefix = exchange.toUpperCase();
+      let code = symbol.toUpperCase();
+      if (prefix === "OKX") code = code.replace(/-SWAP$/, "").replace(/-/g, "");
+      return prefix + ":" + code.replace(/\.P$/, "") + ".P";
+    }
+    function makeTradingViewList(exchange, symbols) {
+      const values = [...new Set(symbols.map(symbol => tradingViewSymbol(exchange, symbol)))];
+      return values.length ? values.join(",") + "," : "";
+    }
+    function updateExportButton() {
+      exportBtn.textContent = "輸出標的 (" + selectedSymbols.size + ")";
+      exportBtn.disabled = isLoading || selectedSymbols.size === 0;
+    }
+    function showExportList() {
+      if (isLoading || !selectedSymbols.size) return;
+      const selected = allSymbols.filter(symbol => selectedSymbols.has(symbol));
+      exportValue.value = makeTradingViewList(currentExchange, selected);
+      document.getElementById("export-count").textContent = selected.length;
+      copyStatus.textContent = "";
+      exportOpen = true;
+      chartsEl.hidden = true;
+      bottomNav.hidden = true;
+      exportPanel.hidden = false;
+      exportPanel.scrollIntoView({block:"start",behavior:"smooth"});
+    }
+    function hideExportList() {
+      exportOpen = false;
+      exportPanel.hidden = true;
+      chartsEl.hidden = false;
+      bottomNav.hidden = false;
+      exportValue.value = "";
+      copyStatus.textContent = "";
+    }
+    async function copyExportList() {
+      if (!exportValue.value) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(exportValue.value);
+          copyStatus.textContent = "已複製";
+          return;
+        }
+      } catch (err) { /* 本機 HTML 或權限限制時改用相容方式。 */ }
+      exportValue.focus();
+      exportValue.select();
+      exportValue.setSelectionRange(0, exportValue.value.length);
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch (err) {}
+      copyStatus.textContent = copied ? "已複製" : "無法自動複製，已選取清單，請手動複製。";
+    }
+    exportBtn.addEventListener("click", showExportList);
+    document.getElementById("copy-symbols").addEventListener("click", copyExportList);
+    document.getElementById("back-to-charts").addEventListener("click", async () => {
+      hideExportList();
+      await loadPage(currentPage);
+    });
+
     const klinesCache = new Map();
     let observer = null;
 
@@ -1081,7 +1178,26 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
         left.appendChild(pctSpan);
       }
       const right = document.createElement("span"); right.className = "chart-sub"; right.textContent = interval;
-      title.appendChild(left); title.appendChild(right);
+      const controls = document.createElement("div");
+      controls.className = "chart-title-right";
+      const checkLabel = document.createElement("label");
+      checkLabel.className = "symbol-check";
+      checkLabel.title = "勾選 " + symbol;
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.setAttribute("aria-label", "勾選 " + symbol);
+      checkbox.checked = selectedSymbols.has(symbol);
+      wrap.classList.toggle("is-selected", checkbox.checked);
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) selectedSymbols.add(symbol);
+        else selectedSymbols.delete(symbol);
+        wrap.classList.toggle("is-selected", checkbox.checked);
+        updateExportButton();
+      });
+      checkLabel.appendChild(checkbox);
+      controls.appendChild(right);
+      controls.appendChild(checkLabel);
+      title.appendChild(left); title.appendChild(controls);
       const chartDiv = document.createElement("div"); chartDiv.className = "chart";
       wrap.appendChild(title); wrap.appendChild(chartDiv); container.appendChild(wrap);
       wrap._symbol = symbol; wrap._interval = interval; wrap._pct = changePct;
@@ -1091,13 +1207,13 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     }
 
     async function mountChart(card) {
-      if (card._chartInstance || card._loading) return;
+      if (exportOpen || card._chartInstance || card._loading) return;
       card.querySelectorAll(".signal").forEach(el=>el.remove());
       card._loading = true;
       try {
         const symbol = card._symbol, interval = card._interval;
         const rawData = await fetchKlines(symbol, interval, KLINE_LIMIT);
-        if (!card.isConnected) return;
+        if (!card.isConnected || exportOpen) return;
         const data = markVolumeSurge(rawData.slice(-KLINE_LIMIT));
         const chartDiv = card._chartDiv;
         const width = chartDiv.clientWidth || chartDiv.parentElement.clientWidth || 320;
@@ -1199,6 +1315,9 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     async function scan() {
       if (isLoading) return;
       isLoading = true;
+      hideExportList();
+      selectedSymbols.clear();
+      updateExportButton();
       document.getElementById("scan-btn").disabled=true;
       document.getElementById("scan-btn").textContent="掃描中…";
       [exchangeSelect,modeSelect,intervalSelect,sortSelect].forEach(el=>el.disabled=true);
@@ -1253,7 +1372,7 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     nextBtn.addEventListener("click",       async () => { await loadPage(currentPage + 1); });
     bottomPrevBtn.addEventListener("click", async () => { await loadPage(currentPage - 1); });
     bottomNextBtn.addEventListener("click", async () => { await loadPage(currentPage + 1); });
-    sortSelect.addEventListener("change",   async () => { sortMode = sortSelect.value; applySorting(); updatePaginationUI(); currentLoadToken++; await loadPage(0); });
+    sortSelect.addEventListener("change",   async () => { if (exportOpen) hideExportList(); sortMode = sortSelect.value; applySorting(); updatePaginationUI(); currentLoadToken++; await loadPage(0); });
 
     if ("IntersectionObserver" in window) {
       observer = new IntersectionObserver((entries) => {
