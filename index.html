@@ -535,6 +535,7 @@
           <option value="diverge" selected>發散篩選</option>
           <option value="filter">突破篩選</option>
           <option value="scan">全標的</option>
+          <option value="pullback">發散回調</option>
         </select>
       </div>
 
@@ -695,6 +696,13 @@
        ============================================================ */
     const PAGE_SIZE = 100;
     const KLINE_LIMIT = 600;
+    const PULLBACK_LIMIT = KLINE_LIMIT + 59;
+    const PULLBACK = Object.freeze({
+      lookback: 600, divergenceBars: 5, peakATR: 3,
+      enteringRetracement: 0.60, enteringATR: 2,
+      shrinkWindow: 10, shrinkCount: 7,
+      tangledRetracement: 0.80, tangledATR: 1, tangledBars: 3
+    });
     const VOLUME_SURGE_RATIO = 2.5;
 
     function getChartHeight() {
@@ -763,12 +771,24 @@
         },
         fetchKlines: async function(symbol, interval, limit) {
           const iv = this.intervalMap[interval] || interval;
-          const url = `${this.baseUrl}/api/v5/market/candles?instId=${symbol}&bar=${iv}&limit=${limit}`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`OKX K線 ${symbol} 失敗: ` + res.status);
-          const data = await res.json();
-          if (data.code !== "0") throw new Error("OKX K線 error: " + data.msg);
-          return data.data.reverse().map(c => ({ time: parseInt(c[0])/1000, open: parseFloat(c[1]), high: parseFloat(c[2]), low: parseFloat(c[3]), close: parseFloat(c[4]), volume: parseFloat(c[5]) }));
+          const rows = new Map();
+          let after = null;
+          while (rows.size < limit) {
+            const batch = Math.min(300, limit - rows.size);
+            const endpoint = after === null ? "candles" : "history-candles";
+            const url = `${this.baseUrl}/api/v5/market/${endpoint}?instId=${symbol}&bar=${iv}&limit=${batch}` + (after === null ? "" : `&after=${after}`);
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`OKX K線 ${symbol} 失敗: ` + res.status);
+            const data = await res.json();
+            if (data.code !== "0") throw new Error("OKX K線 error: " + data.msg);
+            if (!data.data?.length) break;
+            const oldest = Math.min(...data.data.map(c => Number(c[0])));
+            const before = rows.size;
+            for (const c of data.data) rows.set(Number(c[0]), c);
+            if (rows.size === before || (after !== null && oldest >= after)) break;
+            after = oldest;
+          }
+          return [...rows.values()].sort((a,b) => Number(a[0])-Number(b[0])).slice(-limit).map(c => ({ time: Number(c[0])/1000, open: Number(c[1]), high: Number(c[2]), low: Number(c[3]), close: Number(c[4]), volume: Number(c[5]) }));
         },
       },
       bybit: {
@@ -878,7 +898,9 @@
             if (data.data.length < batchSize) break;
 
             // 下一批 endTime = 本批最舊那筆的 ts - 1（最舊在 array 末尾）
-            endTime = parseInt(data.data[data.data.length - 1][0]) - 1;
+            const nextEnd = Math.min(...data.data.map(c => Number(c[0]))) - 1;
+            if (endTime !== null && nextEnd >= endTime) break;
+            endTime = nextEnd;
           }
 
           if (allCandles.length === 0) return [];
@@ -933,7 +955,8 @@
     let observer = null;
 
     async function fetchKlines(symbol, interval, limit = KLINE_LIMIT) {
-      const key = `${currentExchange}_${symbol}_${interval}`;
+      if (currentMode === "pullback") limit = PULLBACK_LIMIT;
+      const key = `${currentExchange}_${symbol}_${interval}_${limit}`;
       if (klinesCache.has(key)) return klinesCache.get(key);
       const cfg = EXCHANGE_CONFIG[currentExchange];
       const data = await cfg.fetchKlines(symbol, interval, limit);
@@ -1027,6 +1050,71 @@
       return scored.map(item => item.symbol);
     }
 
+    // 發散回調：以 MA60 正規化的均線間距計算收斂率；ATR14 採 Wilder 平滑。
+    function calcPullbackState(data) {
+      const p = PULLBACK;
+      if (!data || data.length < 66) return null;
+      const n = data.length;
+      const ma = [30,45,60].map(period => {
+        const values = Array(n).fill(null);
+        calcMA(data, period).forEach((v,i) => { values[i+period-1] = v.value; });
+        return values;
+      });
+      const atr = Array(n).fill(null), gap = Array(n).fill(null), ratio = Array(n).fill(null);
+      let sum = 0;
+      for (let i=0; i<n; i++) {
+        const b = data[i], prev = i ? data[i-1].close : b.close;
+        const tr = Math.max(b.high-b.low, Math.abs(b.high-prev), Math.abs(b.low-prev));
+        if (i<14) { sum += tr; if (i===13) atr[i]=sum/14; }
+        else atr[i]=(atr[i-1]*13+tr)/14;
+        if (i>=59 && ma[2][i]>0 && atr[i]>0) {
+          const vals=ma.map(m=>m[i]);
+          const width=Math.max(...vals)-Math.min(...vals);
+          gap[i]=width/ma[2][i]; ratio[i]=width/atr[i];
+        }
+      }
+      const start=Math.max(60,n-p.lookback);
+      let run=0, peak=null, active=false;
+      for (let i=start;i<n;i++) {
+        const [a,b,c]=ma.map(m=>m[i]);
+        const growth=ma.map(m=>(m[i]-m[i-1])/m[i-1]);
+        const bullish=a>b && b>c;
+        const expanding=bullish && growth[0]>growth[1] && growth[1]>growth[2] && growth[2]>0 && gap[i]!==null && gap[i-1]!==null && gap[i]>gap[i-1];
+        run=expanding ? run+1 : 0;
+        // 新的有效發散取代較早的事件；同一多頭階段追蹤其最大間距。
+        if (run===p.divergenceBars && !active) { active=true; peak=null; }
+        if (active && bullish && gap[i]!==null) {
+          if (!peak || gap[i]>peak.gap) peak={index:i,gap:gap[i],atrRatio:ratio[i]};
+        }
+        // 一旦收斂或失去多頭排列，結束該段發散；保留高峰供後續比較。
+        if (active && (!bullish || (gap[i]!==null && gap[i-1]!==null && gap[i]<gap[i-1]))) active=false;
+      }
+      const last=n-1;
+      if (!peak || peak.atrRatio<p.peakATR || peak.gap<=0 || peak.index>=last || gap[last]===null) return null;
+      const contraction=i=>1-gap[i]/peak.gap;
+      const tangled=Array.from({length:p.tangledBars},(_,k)=>last-k).every(i=>i>peak.index && gap[i]!==null && contraction(i)>=p.tangledRetracement && ratio[i]<=p.tangledATR);
+      if (tangled) return "tangled";
+      let shrinking=0;
+      for (let i=last-p.shrinkWindow+1;i<=last;i++) {
+        if (i>peak.index && gap[i]!==null && gap[i-1]!==null && gap[i]<gap[i-1]) shrinking++;
+      }
+      if (contraction(last)>=p.enteringRetracement && ratio[last]<=p.enteringATR && shrinking>=p.shrinkCount) return "entering";
+      return null;
+    }
+
+    async function filterPullbackSymbols(symbols, interval) {
+      const result=[]; let checked=0, failed=0;
+      for (const sym of symbols) {
+        try {
+          const data=await fetchKlines(sym,interval,PULLBACK_LIMIT);
+          if (calcPullbackState(data)) result.push(sym);
+        } catch(e) { failed++; console.error("發散回調篩選失敗：",sym,e); }
+        statusEl.textContent=`篩選（發散回調）中（${++checked} / ${symbols.length}，失敗 ${failed}）`;
+        await new Promise(r=>setTimeout(r,0));
+      }
+      return {result,failed};
+    }
+
     function markVolumeSurge(data) {
       return data.map((bar, i) => {
         if (i === 0) return { ...bar, isSurge: false };
@@ -1068,7 +1156,7 @@
         const symbol = card._symbol, interval = card._interval;
         const rawData = await fetchKlines(symbol, interval, KLINE_LIMIT);
         if (!card.isConnected) return;
-        const data = markVolumeSurge(rawData);
+        const data = markVolumeSurge(rawData.slice(-KLINE_LIMIT));
         const chartDiv = card._chartDiv;
         const width = chartDiv.clientWidth || chartDiv.parentElement.clientWidth || 320;
         const height = getChartHeight();
@@ -1180,7 +1268,17 @@
         if (rawSymbols.length === 0) { statusEl.textContent = `[${cfg.name}] 沒有取得到任何 USDT 永續合約。`; isLoading = false; updatePaginationUI(); return; }
         try { statusEl.textContent = "取得 24h 漲跌幅中…"; tickerMap = await cfg.fetch24hTickers(rawSymbols); }
         catch(e) { console.error("取得 24h 失敗：", e); tickerMap = {}; }
-        if (currentMode === "filter") {
+        let pullbackFailures = 0;
+        if (currentMode === "pullback") {
+          statusEl.textContent = `依 ${currentInterval} 篩選發散回調中…`;
+          const scanResult = await filterPullbackSymbols(rawSymbols, currentInterval);
+          allSymbols = scanResult.result; pullbackFailures = scanResult.failed;
+          if (!allSymbols.length) {
+            statusEl.textContent = `沒有找到符合發散回調條件的標的（請求失敗 ${pullbackFailures} 檔）。`;
+            for (const child of Array.from(chartsEl.children)) { if (observer) observer.unobserve(child); unmountChart(child); }
+            chartsEl.innerHTML = ""; isLoading = false; updatePaginationUI(); return;
+          }
+        } else if (currentMode === "filter") {
           statusEl.textContent = `依 ${currentInterval} 篩選突破中…`;
           allSymbols = await filterBreakoutSymbols(rawSymbols, currentInterval);
           if (allSymbols.length === 0) { statusEl.textContent = `沒有符合突破條件的標的。`; isLoading = false; chartsEl.innerHTML = ""; updatePaginationUI(); return; }
@@ -1192,7 +1290,7 @@
           allSymbols = rawSymbols.slice();
         }
         sortMode = sortSelect.value; applySorting(); updatePaginationUI();
-        statusEl.textContent = `[${cfg.name}] 共 ${allSymbols.length} 檔，準備載入第 1 頁…`;
+        statusEl.textContent = `[${cfg.name}] 共 ${allSymbols.length} 檔，準備載入第 1 頁…${pullbackFailures ? `（請求失敗 ${pullbackFailures} 檔）` : ""}`;
         isLoading = false;
         await loadPage(0);
       } catch(err) {
