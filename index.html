@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>合約雷達 · USDT 永續合約篩選器</title>
+  <title>合約篩選器</title>
 <meta name="description" content="以 MA30、MA45、MA60 與 ATR14 篩選 USDT 永續合約發散回調，支援四大交易所與多時框。">
   <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -509,6 +509,8 @@
 body{padding:0;font-size:16px;background:#101216}header{position:relative;background:#101216;border:0;box-shadow:none;display:block!important;padding:0!important;max-width:1440px;margin:auto}header:before,h1:before,button:after{display:none}.header-title-row{display:flex!important;padding:28px 36px!important;border-bottom:1px solid #292e37;align-items:center}h1{font-family:var(--font-ui);font-size:21px;letter-spacing:0;text-shadow:none;margin:0!important}.brandmark{display:inline-grid;place-items:center;background:#b8f36d;color:#16200f;width:36px;height:36px;border-radius:11px;margin-right:4px;font-size:25px}.brandmeta{margin-left:auto;font-size:14px;color:#a6adbc}.hero{max-width:1440px;margin:0 auto;padding:42px 36px 28px;display:flex;justify-content:space-between;gap:24px}.eyebrow{color:#b8f36d;font:14px var(--font-mono);letter-spacing:.12em}.hero h2{font-size:36px;margin:12px 0;letter-spacing:-.04em}.hero p{color:#a6adbc;line-height:1.8;margin:0}.hero-tag{align-self:center;border:1px solid #343e2e;color:#b8f36d;padding:12px 18px;border-radius:30px;font-size:14px;white-space:nowrap}.header-controls-row{display:flex!important;gap:18px!important;margin:0 36px;padding:22px!important;border:1px solid #303640;border-radius:16px;background:#191d24;align-items:end}.ctrl-group{display:flex;flex-direction:column;align-items:stretch;gap:9px;flex:1}label{font:14px var(--font-ui);color:#a6adbc;text-transform:none;letter-spacing:0}select{font-size:16px;padding:12px 32px 12px 14px;background-color:#111419;border-color:#343b46;border-radius:9px;min-height:47px;color:#eef1f7}button{font:14px var(--font-ui);padding:12px 18px;border-radius:9px;color:#d8deea;letter-spacing:0}button:disabled{opacity:.4}#scan-btn{padding:13px 26px;background:#b8f36d;color:#17220e;border-color:#b8f36d;box-shadow:none;font:700 16px var(--font-ui);min-height:47px}#scan-btn:hover:not(:disabled){background:#cbff89;color:#17220e;box-shadow:none}#scan-btn:disabled{opacity:.65}.ctrl-nav{display:none!important}#status{font:14px var(--font-ui);color:#b9c1cf;max-width:none;white-space:normal;text-align:left;margin:0;padding:0;opacity:1}.summary{max-width:1368px;margin:22px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.metric{border:1px solid #2b313b;border-radius:13px;padding:20px 22px;background:#15181e}.metric small{display:block;font-size:14px;color:#9ca6b7;margin-bottom:12px}.metric strong{font:700 26px var(--font-mono)}.metric span{font-size:14px;color:#929cad;margin-left:8px}.results-head{max-width:1368px;margin:32px auto 0;display:flex;justify-content:space-between;align-items:center;gap:20px}.results-head h3{margin:0;font-size:19px}.legend{display:flex;gap:16px;font:13px var(--font-mono);color:#9ca6b7}.legend i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle}#charts{max-width:1440px;margin:auto;padding:20px 36px 32px;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.chart-wrapper{width:100%!important;padding:20px;border-radius:14px;background:#191d24;max-width:none}.chart-symbol{font-size:16px}.chart-title{margin-bottom:16px}.chart-sub,.chart-pct{font-size:14px}.chart-sub{color:#a1acbd}.chart-pct{text-shadow:none!important}.chart{height:350px}.empty{grid-column:1/-1;text-align:center;border:1px dashed #343c48;border-radius:16px;padding:65px 24px;background:radial-gradient(ellipse at top,rgba(184,243,109,.045),transparent 65%)}.empty-icon{font-size:36px;color:#b8f36d}.empty h3{font-size:21px;margin:18px 0 10px}.empty p{color:#9ca6b7;line-height:1.8;margin:0}.activity{max-width:1368px;margin:20px auto 0;padding:16px 20px;background:#15191f;border:1px solid #2c333e;border-radius:11px}.progress-track{height:3px;background:#303640;margin-top:14px;border-radius:3px;overflow:hidden}.progress-fill{height:100%;background:#b8f36d;width:0%;transition:width .2s}#bottom-nav{position:relative;background:transparent;border:0;box-shadow:none;padding:12px 36px 28px}#bottom-nav:before{display:none}#bottom-page-info{font-size:14px;color:#a6adbc}.guide{max-width:1368px;margin:0 auto 32px;border-top:1px solid #2b313b;padding-top:25px;color:#a6adbc;font-size:14px;line-height:1.9}.guide summary{cursor:pointer;color:#d8deea;font-size:16px}.guide p{max-width:1000px}.footnote{font-size:13px;color:#808b9d;margin-top:24px}#scroll-rail{display:none!important}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#3a424e;border-radius:8px}*:focus-visible{outline:2px solid #b8f36d;outline-offset:4px}.signal{font-size:13px;color:#b8f36d;margin-left:8px}.chart-error{padding:70px 12px;color:#eeb1b1;text-align:center}
 @media(max-width:1440px){.summary,.results-head,.activity,.guide{margin-left:36px;margin-right:36px}}@media(max-width:900px){.header-controls-row{flex-wrap:wrap}.ctrl-group{flex:1 1 35%}#scan-btn{flex:1 1 100%}#charts{grid-template-columns:1fr}.hero-tag{display:none}.hero h2{font-size:30px}}@media(max-width:639px){.header-title-row{padding:20px!important}.brandmeta{font-size:12px}h1{font-size:18px}.hero{padding:30px 20px 24px}.hero h2{font-size:28px}.hero p{font-size:14px}.header-controls-row{margin:0 20px;padding:16px!important;gap:14px!important;display:flex!important}.ctrl-group select{font-size:16px;padding:12px}.summary{margin:16px 20px 0;gap:8px}.metric{padding:15px 12px}.metric strong{font-size:21px}.metric small{font-size:13px}.metric span{display:none}.results-head{margin:28px 20px 0;flex-wrap:wrap;gap:12px}.activity{margin:16px 20px 0}#status{padding:0;font-size:14px}#charts{padding:16px 20px 24px}.chart-wrapper{padding:14px}.chart-symbol{font-size:15px}.chart-sub,.chart-pct{font-size:13px}.guide{margin:0 20px 28px}.legend{font-size:12px}.signal{font-size:12px}.chart-title-left{flex-wrap:wrap}}
 
+
+.mode-intro{padding:32px 24px 36px}.mode-list{max-width:760px;margin:18px auto 0;padding:0;list-style:none;text-align:left}.mode-list li{display:grid;grid-template-columns:100px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid #2b313b;line-height:1.7}.mode-list li:last-child{border-bottom:0}.mode-list strong{color:#b8f36d;font-size:15px}.mode-list span{color:#a6adbc;font-size:14px}@media(max-width:639px){.mode-intro{padding:24px 18px}.mode-list li{grid-template-columns:1fr;gap:4px;padding:12px 0}}
 </style>
 </head>
 <body>
@@ -520,10 +522,10 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
 
   <header>
     <div class="header-title-row">
-      <h1><span class="brandmark">⌁</span>合約雷達</h1><span class="brandmeta">CONTRACT RADAR</span>
+      <h1><span class="brandmark">⌁</span>合約篩選</h1><span class="brandmeta">CONTRACT SCREENER</span>
     </div>
 
-    </header><section class="hero"><div><div class="eyebrow">MARKET SCREENER</div><h2>從市場雜訊，找到你的訊號。</h2><p>追蹤均線發散後的回調，讓每一次掃圖更有方向。</p></div><div class="hero-tag">USDT 永續合約專用</div></section><header><div class="header-controls-row">
+    </header><section class="hero"><div><div class="eyebrow">MARKET SCREENER</div></div><div class="hero-tag">USDT 永續合約專用</div></section><header><div class="header-controls-row">
       <div class="ctrl-group">
         <label for="exchange">交易所</label>
         <select id="exchange">
@@ -538,6 +540,7 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
         <label for="mode">模式</label>
         <select id="mode">
           <option value="pullback" selected>發散回調</option>
+          <option value="filter">突破篩選</option>
           <option value="scan">全標的</option>
         </select>
       </div>
@@ -546,7 +549,7 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
         <label for="interval">時框</label>
         <select id="interval">
           <option value="15m">15分K</option>
-          <option value="1h">1小時K</option>
+          <option value="1h" selected>1小時K</option>
           <option value="4h">4小時K</option>
           <option value="1d">日K</option>
         </select>
@@ -570,7 +573,7 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     </div>
   </header>
 
-  <section class="summary"><div class="metric"><small>可掃描合約</small><strong id="total-count">—</strong><span>USDT 永續</span></div><div class="metric"><small>符合條件</small><strong id="match-count">—</strong><span>個標的</span></div><div class="metric"><small>最近掃描</small><strong id="last-scan">—</strong><span>本地時間</span></div></section><div class="activity" aria-live="polite"><div id="status">準備就緒，選擇交易所與時框後開始掃描。</div><div class="progress-track"><div class="progress-fill" id="progress"></div></div></div><div class="results-head"><h3>掃描結果</h3><div class="legend"><span><i style="background:#38bdf8"></i>MA30</span><span><i style="background:#fbbf24"></i>MA45</span><span><i style="background:#a78bfa"></i>MA60</span><span><i style="background:#ffd700"></i>放量</span></div></div><div id="charts"><div class="empty"><div class="empty-icon">⌁</div><h3>讓機會浮出水面</h3><p>選擇「發散回調」尋找即將或已經糾纏的標的，<br>或以「全標的」瀏覽市場 K 線。</p></div></div>
+  <section class="summary"><div class="metric"><small>可掃描合約</small><strong id="total-count">—</strong><span>USDT 永續</span></div><div class="metric"><small>符合條件</small><strong id="match-count">—</strong><span>個標的</span></div><div class="metric"><small>最近掃描</small><strong id="last-scan">—</strong><span>本地時間</span></div></section><div class="activity" aria-live="polite"><div id="status">準備就緒，選擇交易所與時框後開始掃描。</div><div class="progress-track"><div class="progress-fill" id="progress"></div></div></div><div class="results-head"><h3>掃描結果</h3><div class="legend"><span><i style="background:#38bdf8"></i>MA30</span><span><i style="background:#fbbf24"></i>MA45</span><span><i style="background:#a78bfa"></i>MA60</span><span><i style="background:#ffd700"></i>放量</span></div></div><div id="charts"><div class="empty mode-intro"><div class="empty-icon">⌁</div><ul class="mode-list"><li><strong>發散回調</strong><span>短期內曾向上發散，目前均線正在收斂或已糾纏</span></li><li><strong>突破篩選</strong><span>近 10 根 K 線內出現近 120 根 K 線的最高價</span></li><li><strong>全標的</strong><span>顯示所有交易中的 USDT 本位永續合約，不套用技術篩選</span></li></ul></div></div>
 
   <footer id="bottom-nav">
     <button id="bottom-prev-btn" disabled>‹ 上頁</button>
@@ -578,7 +581,7 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     <button id="bottom-next-btn" disabled>下頁 ›</button>
   </footer>
 
-<section class="guide"><details><summary>篩選邏輯與圖表說明</summary><p>發散回調以 MA30、MA45、MA60 為基礎：回看最近 600 根 K 線，尋找連續 5 根多頭發散，且發散高峰的均線間距至少達 3 倍 ATR14。</p><p>即將糾纏：相對高峰收斂至少 60%、間距不超過 2 倍 ATR，最近 10 根至少 7 根間距縮小。已糾纏：連續 3 根收斂至少 80%，且間距不超過 1 倍 ATR。全標的模式不套用此條件。</p><p>漲跌幅為交易所提供的 24 小時數據。金黃色 K 棒表示成交量達前一根的 2.5 倍。包含當前尚未收盤 K 線，因此結果可能隨價格變動；每次掃描為當下快照，需重新掃描更新。</p></details><div class="footnote">行情來源：Binance · OKX · Bybit · Bitget 公開 API。若連線受交易所或地區限制，請切換交易所後重試。篩選結果僅供觀察，並非交易建議。</div></section><script>
+<section class="guide"><details><summary>篩選邏輯與圖表說明</summary><p>發散回調以 MA30、MA45、MA60 為基礎：回看最近 600 根 K 線，尋找連續 5 根多頭發散，且發散高峰的均線間距至少達 3 倍 ATR14。</p><p>即將糾纏：相對高峰收斂至少 60%、間距不超過 2 倍 ATR，最近 10 根至少 7 根間距縮小。已糾纏：連續 3 根收斂至少 80%，且間距不超過 1 倍 ATR。突破篩選：最近 10 根 K 線內出現最近 120 根 K 線的最高價（包含影線及同高）。全標的模式不套用技術篩選條件。</p><p>漲跌幅為交易所提供的 24 小時數據。金黃色 K 棒表示成交量達前一根的 2.5 倍。包含當前尚未收盤 K 線，因此結果可能隨價格變動；每次掃描為當下快照，需重新掃描更新。</p></details><div class="footnote">行情來源：Binance · OKX · Bybit · Bitget 公開 API。若連線受交易所或地區限制，請切換交易所後重試。篩選結果僅供觀察，並非交易建議。</div></section><script>
     /* ============================================================
        右側單指捲軸條邏輯
        ============================================================ */
@@ -934,7 +937,7 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     let allSymbols = [];
     let tickerMap  = {};
     let currentPage = 0;
-    let currentInterval = "15m";
+    let currentInterval = "1h";
     let currentMode = "pullback";
     let currentExchange = "binance";
     let isLoading = false;
@@ -1029,13 +1032,21 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
       return null;
     }
 
+    function findBreakout(data) {
+      if (!data || data.length < 120) return null;
+      const recent = data.slice(-120);
+      const high = Math.max(...recent.map(b => b.high));
+      return recent.slice(-10).find(b => b.high === high) || null;
+    }
+
     async function filterPullbackSymbols(symbols, interval) {
-      const modeName = "發散回調";
+      const breakout = currentMode === "filter";
+      const modeName = breakout ? "突破篩選" : "發散回調";
       const result=[]; let checked=0, failed=0;
       for (const sym of symbols) {
         try {
-          const data=await fetchKlines(sym,interval,PULLBACK_LIMIT);
-          if (calcPullbackState(data)) result.push(sym);
+          const data=await fetchKlines(sym,interval,breakout ? KLINE_LIMIT : PULLBACK_LIMIT);
+          if (breakout ? findBreakout(data) : calcPullbackState(data)) result.push(sym);
         } catch(e) { failed++; console.error(`${modeName}篩選失敗：`,sym,e); }
         statusEl.textContent=`篩選（${modeName}）中（${++checked} / ${symbols.length}，失敗 ${failed}）`;
         document.getElementById("progress").style.width=(checked/symbols.length*100)+"%";
@@ -1111,6 +1122,10 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
           return { time: bar.time, open: bar.open, high: bar.high, low: bar.low, close: bar.close, color: bodyColor, borderColor: bodyColor, wickColor: baseColor };
         });
         candleSeries.setData(coloredData);
+        if (currentMode === "filter") {
+          const hit = findBreakout(data);
+          if (hit) candleSeries.setMarkers([{time:hit.time, position:"aboveBar", color:"#38bdf8", shape:"arrowDown", text:"最高點"}]);
+        }
         const volumeSeries = chart.addHistogramSeries({ priceScaleId: "volume", priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false });
         volumeSeries.setData(data.map(bar => ({ time: bar.time, value: bar.volume, color: bar.close >= bar.open ? "rgba(0,229,160,0.35)" : "rgba(255,69,96,0.35)" })));
         chart.priceScale("volume").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, alignLabels: false });
@@ -1205,8 +1220,8 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
         try { statusEl.textContent = "取得 24h 漲跌幅中…"; tickerMap = await cfg.fetch24hTickers(rawSymbols); }
         catch(e) { console.error("取得 24h 失敗：", e); tickerMap = {}; }
         let pullbackFailures = 0;
-        if (currentMode === "pullback") {
-          const modeName = "發散回調";
+        if (currentMode === "pullback" || currentMode === "filter") {
+          const modeName = currentMode === "filter" ? "突破篩選" : "發散回調";
           statusEl.textContent = `依 ${currentInterval} 篩選${modeName}中…`;
           const scanResult = await filterPullbackSymbols(rawSymbols, currentInterval);
           allSymbols = scanResult.result; pullbackFailures = scanResult.failed;
