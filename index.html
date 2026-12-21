@@ -1169,16 +1169,6 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
       const displaySymbol = symbol.replace(/-SWAP$/i, "");
       const symSpan = document.createElement("span"); symSpan.className = "chart-symbol"; symSpan.textContent = displaySymbol;
       left.appendChild(symSpan);
-      if (typeof changePct === "number" && !Number.isNaN(changePct)) {
-        const pctSpan = document.createElement("span"); pctSpan.className = "chart-pct";
-        let cls = "flat";
-        if (changePct > 0.0001) cls = "up"; else if (changePct < -0.0001) cls = "down";
-        pctSpan.classList.add(cls);
-        const arrow = cls === "up" ? "▲ " : cls === "down" ? "▼ " : "— ";
-        pctSpan.textContent = arrow + (changePct >= 0 ? "+" : "") + changePct.toFixed(2) + "%";
-        left.appendChild(pctSpan);
-      }
-      const right = document.createElement("span"); right.className = "chart-sub"; right.textContent = interval;
       const controls = document.createElement("div");
       controls.className = "chart-title-right";
       const checkLabel = document.createElement("label");
@@ -1196,7 +1186,6 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
         updateExportButton();
       });
       checkLabel.appendChild(checkbox);
-      controls.appendChild(right);
       controls.appendChild(checkLabel);
       title.appendChild(left); title.appendChild(controls);
       const chartDiv = document.createElement("div"); chartDiv.className = "chart";
@@ -1259,7 +1248,6 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
           chart.timeScale().applyOptions({ rightOffset: 15 });
           chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, totalBars - visibleBars - 15), to: totalBars + 15 });
         }
-        const state=calcPullbackState(rawData); if(state){const badge=document.createElement("span");badge.className="signal";badge.textContent=state==="tangled"?"已糾纏":"即將糾纏";card.querySelector(".chart-title-left").appendChild(badge);}
         card._chartInstance = chart;
       } catch(e) { console.error(`繪製 ${card._symbol} 圖表失敗:`, e);card._chartDiv.innerHTML='<div class="chart-error">圖表載入失敗，請重新掃描後重試。</div>'; }
       finally { card._loading = false; }
