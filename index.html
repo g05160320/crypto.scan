@@ -532,11 +532,8 @@
       <div class="ctrl-group">
         <label for="mode">模式</label>
         <select id="mode">
-          <option value="diverge" selected>發散篩選</option>
-          <option value="filter">突破篩選</option>
+          <option value="pullback" selected>發散回調</option>
           <option value="scan">全標的</option>
-          <option value="pullback">發散回調</option>
-          <option value="pullbackBreakout">發散回調突破</option>
         </select>
       </div>
 
@@ -722,7 +719,7 @@
           if (!res.ok) throw new Error("Binance exchangeInfo 失敗: " + res.status);
           const data = await res.json();
           return data.symbols
-            .filter(s => s.contractType === "PERPETUAL" && s.quoteAsset === "USDT" && s.status === "TRADING")
+            .filter(s => s.contractType === "PERPETUAL" && s.quoteAsset === "USDT" && s.marginAsset === "USDT" && s.status === "TRADING")
             .map(s => s.symbol).sort();
         },
         fetch24hTickers: async function(symbols) {
@@ -801,7 +798,7 @@
           if (!res.ok) throw new Error("Bybit instruments 失敗: " + res.status);
           const data = await res.json();
           if (data.retCode !== 0) throw new Error("Bybit instruments error: " + data.retMsg);
-          return data.result.list.filter(s => s.quoteCoin === "USDT" && s.status === "Trading" && s.contractType === "LinearPerpetual").map(s => s.symbol).sort();
+          return data.result.list.filter(s => s.quoteCoin === "USDT" && s.settleCoin === "USDT" && s.status === "Trading" && s.contractType === "LinearPerpetual").map(s => s.symbol).sort();
         },
         fetch24hTickers: async function(symbols) {
           const res = await fetch(`${this.baseUrl}/v5/market/tickers?category=linear`);
@@ -854,7 +851,7 @@
           if (data.code !== "00000") throw new Error("Bitget contracts error: " + data.msg);
           // 只保留永續合約（symbolType === "perpetual"）且狀態正常的標的
           return data.data
-            .filter(s => s.symbolType === "perpetual" && (!s.symbolStatus || s.symbolStatus === "normal"))
+            .filter(s => s.symbolType === "perpetual" && s.symbolStatus === "normal" && s.quoteCoin === "USDT")
             .map(s => s.symbol)
             .sort();
         },
@@ -933,7 +930,7 @@
     let tickerMap  = {};
     let currentPage = 0;
     let currentInterval = "15m";
-    let currentMode = "diverge";
+    let currentMode = "pullback";
     let currentExchange = "binance";
     let isLoading = false;
     let currentLoadToken = 0;
@@ -956,7 +953,7 @@
     let observer = null;
 
     async function fetchKlines(symbol, interval, limit = KLINE_LIMIT) {
-      if (currentMode === "pullback" || currentMode === "pullbackBreakout") limit = PULLBACK_LIMIT;
+      if (currentMode === "pullback") limit = PULLBACK_LIMIT;
       const key = `${currentExchange}_${symbol}_${interval}_${limit}`;
       if (klinesCache.has(key)) return klinesCache.get(key);
       const cfg = EXCHANGE_CONFIG[currentExchange];
@@ -973,82 +970,6 @@
         if (i >= period - 1) result.push({ time: data[i].time, value: sum / period });
       }
       return result;
-    }
-
-    function checkBreakoutLast10Of120(data) {
-      if (!data || data.length < 120) return false;
-      const len = data.length;
-      const recent120 = data.slice(len - 120);
-      const recent10  = recent120.slice(-10);
-      let h120 = -Infinity;
-      for (const bar of recent120) if (bar.high > h120) h120 = bar.high;
-      let h10 = -Infinity;
-      for (const bar of recent10)  if (bar.high > h10)  h10  = bar.high;
-      return h10 === h120;
-    }
-
-    function findBreakoutIndex(data) {
-      if (!data || data.length < 120) return null;
-      const len = data.length;
-      const recent120 = data.slice(len - 120);
-      const recent10  = recent120.slice(-10);
-      let h120 = -Infinity;
-      for (const bar of recent120) if (bar.high > h120) h120 = bar.high;
-      for (let i = 0; i < recent10.length; i++) {
-        if (recent10[i].high === h120) return (len - 10) + i;
-      }
-      return null;
-    }
-
-    async function filterBreakoutSymbols(symbols, interval) {
-      const result = []; let checked = 0;
-      for (const sym of symbols) {
-        try {
-          const data = await fetchKlines(sym, interval, KLINE_LIMIT);
-          if (checkBreakoutLast10Of120(data)) result.push(sym);
-        } catch(e) { console.error("篩選 K 線失敗：", sym, e); }
-        checked++;
-        statusEl.textContent = `篩選中（${checked} / ${symbols.length}）`;
-        await new Promise(r => setTimeout(r));
-      }
-      return result;
-    }
-
-    function calcDivergeScore(data) {
-      if (!data || data.length < 66) return null;
-      const ma30 = calcMA(data, 30);
-      const ma45 = calcMA(data, 45);
-      const ma60 = calcMA(data, 60);
-      const n60 = ma60.length, n45 = ma45.length, n30 = ma30.length;
-      if (n60 < 6 || n45 < 6 || n30 < 6) return null;
-      const growthMatrix = [];
-      for (let i = 0; i < 5; i++) {
-        const cur30 = ma30[n30-1-i].value, cur45 = ma45[n45-1-i].value, cur60 = ma60[n60-1-i].value;
-        const prv30 = ma30[n30-2-i].value, prv45 = ma45[n45-2-i].value, prv60 = ma60[n60-2-i].value;
-        if (cur30 <= prv30 || cur45 <= prv45 || cur60 <= prv60) return null;
-        const col0 = (cur30-prv30)/prv30*100, col1 = (cur45-prv45)/prv45*100, col2 = (cur60-prv60)/prv60*100;
-        if (!(col0 > col1 && col1 > col2)) return null;
-        const col3 = (cur30-cur45)/cur45*100, col4 = (cur45-cur60)/cur60*100;
-        if (!(col3 > col4)) return null;
-        growthMatrix.push({ col0, col1, col2 });
-      }
-      return growthMatrix.reduce((sum, row) => sum + (row.col0+row.col1+row.col2)/3, 0) / 5;
-    }
-
-    async function filterDivergeSymbols(symbols, interval) {
-      const scored = []; let checked = 0;
-      for (const sym of symbols) {
-        try {
-          const data = await fetchKlines(sym, interval, KLINE_LIMIT);
-          const score = calcDivergeScore(data);
-          if (score !== null && score > 0) scored.push({ symbol: sym, score });
-        } catch(e) { console.error("發散篩選失敗：", sym, e); }
-        checked++;
-        statusEl.textContent = `篩選（發散）中（${checked} / ${symbols.length}）`;
-        await new Promise(r => setTimeout(r));
-      }
-      scored.sort((a, b) => b.score - a.score);
-      return scored.map(item => item.symbol);
     }
 
     // 發散回調：以 MA60 正規化的均線間距計算收斂率；ATR14 採 Wilder 平滑。
@@ -1103,24 +1024,13 @@
       return null;
     }
 
-    // 最新 K 線的 close 為交易所回傳當下的最新成交價（未收盤亦可）。
-    function isPullbackPriceBreakout(data) {
-      if (!data || data.length < 61) return false;
-      const ma = [30, 45, 60].map(period => calcMA(data, period));
-      const previousMax = Math.max(...ma.map(series => series[series.length - 2].value));
-      const currentMax = Math.max(...ma.map(series => series[series.length - 1].value));
-      const previousClose = data[data.length - 2].close;
-      const currentPrice = data[data.length - 1].close;
-      return previousClose <= previousMax && currentPrice > currentMax;
-    }
-
-    async function filterPullbackSymbols(symbols, interval, requireBreakout = false) {
-      const modeName = requireBreakout ? "發散回調突破" : "發散回調";
+    async function filterPullbackSymbols(symbols, interval) {
+      const modeName = "發散回調";
       const result=[]; let checked=0, failed=0;
       for (const sym of symbols) {
         try {
           const data=await fetchKlines(sym,interval,PULLBACK_LIMIT);
-          if (calcPullbackState(data) && (!requireBreakout || isPullbackPriceBreakout(data))) result.push(sym);
+          if (calcPullbackState(data)) result.push(sym);
         } catch(e) { failed++; console.error(`${modeName}篩選失敗：`,sym,e); }
         statusEl.textContent=`篩選（${modeName}）中（${++checked} / ${symbols.length}，失敗 ${failed}）`;
         await new Promise(r=>setTimeout(r,0));
@@ -1193,10 +1103,6 @@
           return { time: bar.time, open: bar.open, high: bar.high, low: bar.low, close: bar.close, color: bodyColor, borderColor: bodyColor, wickColor: baseColor };
         });
         candleSeries.setData(coloredData);
-        if (currentMode === "filter") {
-          const bi = findBreakoutIndex(data);
-          if (bi !== null) { const bar = data[bi]; candleSeries.setMarkers([{ time: bar.time, position: "aboveBar", color: "#00c8e0", shape: "arrowDown", text: "最高點" }]); }
-        }
         const volumeSeries = chart.addHistogramSeries({ priceScaleId: "volume", priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false });
         volumeSeries.setData(data.map(bar => ({ time: bar.time, value: bar.volume, color: bar.close >= bar.open ? "rgba(0,229,160,0.35)" : "rgba(255,69,96,0.35)" })));
         chart.priceScale("volume").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 }, alignLabels: false });
@@ -1282,25 +1188,16 @@
         try { statusEl.textContent = "取得 24h 漲跌幅中…"; tickerMap = await cfg.fetch24hTickers(rawSymbols); }
         catch(e) { console.error("取得 24h 失敗：", e); tickerMap = {}; }
         let pullbackFailures = 0;
-        if (currentMode === "pullback" || currentMode === "pullbackBreakout") {
-          const requireBreakout = currentMode === "pullbackBreakout";
-          const modeName = requireBreakout ? "發散回調突破" : "發散回調";
+        if (currentMode === "pullback") {
+          const modeName = "發散回調";
           statusEl.textContent = `依 ${currentInterval} 篩選${modeName}中…`;
-          const scanResult = await filterPullbackSymbols(rawSymbols, currentInterval, requireBreakout);
+          const scanResult = await filterPullbackSymbols(rawSymbols, currentInterval);
           allSymbols = scanResult.result; pullbackFailures = scanResult.failed;
           if (!allSymbols.length) {
             statusEl.textContent = `沒有找到符合${modeName}條件的標的（請求失敗 ${pullbackFailures} 檔）。`;
             for (const child of Array.from(chartsEl.children)) { if (observer) observer.unobserve(child); unmountChart(child); }
             chartsEl.innerHTML = ""; isLoading = false; updatePaginationUI(); return;
           }
-        } else if (currentMode === "filter") {
-          statusEl.textContent = `依 ${currentInterval} 篩選突破中…`;
-          allSymbols = await filterBreakoutSymbols(rawSymbols, currentInterval);
-          if (allSymbols.length === 0) { statusEl.textContent = `沒有符合突破條件的標的。`; isLoading = false; chartsEl.innerHTML = ""; updatePaginationUI(); return; }
-        } else if (currentMode === "diverge") {
-          statusEl.textContent = `依 ${currentInterval} 篩選發散中…`;
-          allSymbols = await filterDivergeSymbols(rawSymbols, currentInterval);
-          if (allSymbols.length === 0) { statusEl.textContent = `沒有符合發散條件的標的。`; isLoading = false; chartsEl.innerHTML = ""; updatePaginationUI(); return; }
         } else {
           allSymbols = rawSymbols.slice();
         }
