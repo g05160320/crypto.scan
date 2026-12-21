@@ -541,7 +541,7 @@
         <label for="interval">時框</label>
         <select id="interval">
           <option value="15m">15分K</option>
-          <option value="1h">1小時K</option>
+          <option value="1h" selected>1小時K</option>
           <option value="4h">4小時K</option>
           <option value="1d">日K</option>
         </select>
@@ -929,7 +929,7 @@
     let allSymbols = [];
     let tickerMap  = {};
     let currentPage = 0;
-    let currentInterval = "15m";
+    let currentInterval = "1h";
     let currentMode = "pullback";
     let currentExchange = "binance";
     let isLoading = false;
