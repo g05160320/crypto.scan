@@ -595,7 +595,7 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     </div>
   </header>
 
-  <section class="summary"><div class="metric"><small>可掃描合約</small><strong id="total-count">—</strong><span>USDT 永續</span></div><div class="metric"><small>符合條件</small><strong id="match-count">—</strong><span>個標的</span></div><div class="metric"><small>掃描時間</small><strong id="last-scan">—</strong><span>本地時間</span></div></section><div class="activity" aria-live="polite"><div id="status">準備就緒，選擇交易所與時框後開始掃描。</div><div class="progress-track"><div class="progress-fill" id="progress"></div></div></div><div class="results-head"><h3>掃描結果</h3><div class="legend"><span><i style="background:#38bdf8"></i>MA30</span><span><i style="background:#fbbf24"></i>MA45</span><span><i style="background:#a78bfa"></i>MA60</span><span><i style="background:#ffd700"></i>放量</span></div></div><div id="charts"><div class="empty mode-intro"><div class="empty-icon">⌁</div><ul class="mode-list"><li><strong>發散回調</strong><span>短期內曾向上發散，目前均線正在收斂或已糾纏</span></li><li><strong>突破篩選</strong><span>近 10 根 K 線內出現近 120 根 K 線的最高價</span></li><li><strong>全標的</strong><span>顯示所有交易中的 USDT 本位永續合約，不套用技術篩選</span></li></ul></div></div>
+  <section class="summary"><div class="metric"><small>可掃描合約</small><strong id="total-count">—</strong><span>USDT 永續</span></div><div class="metric"><small>符合條件</small><strong id="match-count">—</strong><span>個標的</span></div><div class="metric"><small>掃描時間</small><strong id="last-scan">—</strong><span>本地時間</span></div></section><div class="activity" aria-live="polite"><div id="status">準備就緒，選擇交易所與時框後開始掃描。</div><div class="progress-track"><div class="progress-fill" id="progress"></div></div></div><div class="results-head"><h3>掃描結果</h3><div class="legend"><span><i style="background:#38bdf8"></i>MA30</span><span><i style="background:#fbbf24"></i>MA45</span><span><i style="background:#a78bfa"></i>MA60</span><span><i style="background:#ffd700"></i>放量</span></div></div><div id="charts"><div class="empty mode-intro"><div class="empty-icon">⌁</div><ul class="mode-list"><li><strong>發散回調</strong><span>短期內曾向上發散，目前均線收斂、糾纏或糾纏後向上轉折</span></li><li><strong>突破篩選</strong><span>近 10 根 K 線內出現近 120 根 K 線的最高價</span></li><li><strong>全標的</strong><span>顯示所有交易中的 USDT 本位永續合約，不套用技術篩選</span></li></ul></div></div>
 
   <button id="export-btn" type="button" disabled>輸出標的 (0)</button>
   <section id="export-panel" hidden aria-labelledby="export-title">
@@ -615,7 +615,7 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     <button id="bottom-next-btn" disabled>下頁 ›</button>
   </footer>
 
-<section class="guide"><details><summary>篩選邏輯與圖表說明</summary><p>發散回調以 MA30、MA45、MA60 為基礎：回看最近 600 根 K 線，尋找連續 5 根多頭發散，且發散高峰的均線間距至少達 3 倍 ATR14。</p><p>即將糾纏：相對高峰收斂至少 60%、間距不超過 2 倍 ATR，最近 10 根至少 7 根間距縮小。已糾纏：連續 3 根收斂至少 80%，且間距不超過 1 倍 ATR。突破篩選：最近 10 根 K 線內出現最近 120 根 K 線的最高價（包含影線及同高）。全標的模式不套用技術篩選條件。</p><p>漲跌幅為交易所提供的 24 小時數據。金黃色 K 棒表示成交量達前一根的 2.5 倍。包含當前尚未收盤 K 線，因此結果可能隨價格變動；每次掃描為當下快照，需重新掃描更新。</p></details><div class="footnote">行情來源：Binance · OKX · Bybit · Bitget 公開 API。若連線受交易所或地區限制，請切換交易所後重試。篩選結果僅供觀察，並非交易建議。</div></section><script>
+<section class="guide"><details><summary>篩選邏輯與圖表說明</summary><p>發散回調以 MA30、MA45、MA60 為基礎：回看最近 600 根 K 線，尋找連續 5 根多頭發散，且發散高峰的均線間距至少達 3 倍 ATR14。</p><p>即將糾纏：相對高峰收斂至少 40%、整體間距不超過 3 倍 ATR、MA30 與 MA45 間距不超過 0.5 倍 ATR、最近 10 次至少 6 次間距縮小，且 MA30 上漲減速、走平或向下。已糾纏：連續 3 根收斂至少 70%，且間距不超過 1.2 倍 ATR。糾纏後向上轉折：近 10 根曾符合已糾纏，近期 MA30 從平緩或向下轉為向上，整體間距不超過 2 倍 ATR。三種狀態皆要求 MA60 最近 5 根累計跌幅不超過 0.25 倍 ATR（允許走平或輕微下行）。突破篩選：最近 10 根 K 線內出現最近 120 根 K 線的最高價（包含影線及同高）。全標的模式不套用技術篩選條件。</p><p>漲跌幅為交易所提供的 24 小時數據。金黃色 K 棒表示成交量達前一根的 2.5 倍。包含當前尚未收盤 K 線，因此結果可能隨價格變動；每次掃描為當下快照，需重新掃描更新。</p></details><div class="footnote">行情來源：Binance · OKX · Bybit · Bitget 公開 API。若連線受交易所或地區限制，請切換交易所後重試。篩選結果僅供觀察，並非交易建議。</div></section><script>
     /* ============================================================
        右側單指捲軸條邏輯
        ============================================================ */
@@ -739,9 +739,12 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     const PULLBACK_LIMIT = KLINE_LIMIT + 59;
     const PULLBACK = Object.freeze({
       lookback: 600, divergenceBars: 5, peakATR: 3,
-      enteringRetracement: 0.60, enteringATR: 2,
-      shrinkWindow: 10, shrinkCount: 7,
-      tangledRetracement: 0.80, tangledATR: 1, tangledBars: 3
+      enteringRetracement: 0.40, enteringATR: 3, enteringPairATR: 0.5,
+      shrinkWindow: 10, shrinkCount: 6,
+      tangledRetracement: 0.70, tangledATR: 1.2, tangledBars: 3,
+      slopeBars: 5, flatATR: 0.10, slowDownATR: 0.25,
+      turnLookback: 10, turnATR: 2, turnSlopeBars: 3,
+      turnMinATR: 0.05, turnRecentBars: 3
     });
     const VOLUME_SURGE_RATIO = 2.5;
 
@@ -1081,55 +1084,112 @@ body{padding:0;font-size:16px;background:#101216}header{position:relative;backgr
     }
 
     // 發散回調：以 MA60 正規化的均線間距計算收斂率；ATR14 採 Wilder 平滑。
-    function calcPullbackState(data) {
-      const p = PULLBACK;
-      if (!data || data.length < 66) return null;
-      const n = data.length;
-      const ma = [30,45,60].map(period => {
-        const values = Array(n).fill(null);
-        calcMA(data, period).forEach((v,i) => { values[i+period-1] = v.value; });
-        return values;
-      });
-      const atr = Array(n).fill(null), gap = Array(n).fill(null), ratio = Array(n).fill(null);
-      let sum = 0;
-      for (let i=0; i<n; i++) {
-        const b = data[i], prev = i ? data[i-1].close : b.close;
-        const tr = Math.max(b.high-b.low, Math.abs(b.high-prev), Math.abs(b.low-prev));
-        if (i<14) { sum += tr; if (i===13) atr[i]=sum/14; }
-        else atr[i]=(atr[i-1]*13+tr)/14;
-        if (i>=59 && ma[2][i]>0 && atr[i]>0) {
-          const vals=ma.map(m=>m[i]);
-          const width=Math.max(...vals)-Math.min(...vals);
-          gap[i]=width/ma[2][i]; ratio[i]=width/atr[i];
-        }
-      }
-      const start=Math.max(60,n-p.lookback);
-      let run=0, peak=null, active=false;
-      for (let i=start;i<n;i++) {
-        const [a,b,c]=ma.map(m=>m[i]);
-        const growth=ma.map(m=>(m[i]-m[i-1])/m[i-1]);
-        const bullish=a>b && b>c;
-        const expanding=bullish && growth[0]>growth[1] && growth[1]>growth[2] && growth[2]>0 && gap[i]!==null && gap[i-1]!==null && gap[i]>gap[i-1];
-        run=expanding ? run+1 : 0;
-        // 新的有效發散取代較早的事件；同一多頭階段追蹤其最大間距。
-        if (run===p.divergenceBars && !active) { active=true; peak=null; }
-        if (active && bullish && gap[i]!==null) {
-          if (!peak || gap[i]>peak.gap) peak={index:i,gap:gap[i],atrRatio:ratio[i]};
-        }
-        // 一旦收斂或失去多頭排列，結束該段發散；保留高峰供後續比較。
-        if (active && (!bullish || (gap[i]!==null && gap[i-1]!==null && gap[i]<gap[i-1]))) active=false;
-      }
-      const last=n-1;
-      if (!peak || peak.atrRatio<p.peakATR || peak.gap<=0 || peak.index>=last || gap[last]===null) return null;
+    // MA60 的 5 根累計變動不得低於 -0.25 倍當下 ATR14。
+    function slowMAIsStable(ma, atr, i, p) {
+      const earlier = i-p.slopeBars;
+      return earlier >= 0 && Number.isFinite(ma[2][earlier]) &&
+        Number.isFinite(ma[2][i]) && atr[i]>0 &&
+        ma[2][i]-ma[2][earlier] >= -p.slowDownATR*atr[i];
+    }
+
+    // 判定最近的均線狀態：糾纏後向上轉折、已糾纏、即將糾纏。
+    function classifyPullbackState(ma, atr, gap, ratio, peak, p=PULLBACK) {
+      const last=gap.length-1;
+      if (!peak || peak.atrRatio<p.peakATR || !(peak.gap>0) ||
+          peak.index>=last || gap[last]===null || !slowMAIsStable(ma,atr,last,p)) return null;
       const contraction=i=>1-gap[i]/peak.gap;
-      const tangled=Array.from({length:p.tangledBars},(_,k)=>last-k).every(i=>i>peak.index && gap[i]!==null && contraction(i)>=p.tangledRetracement && ratio[i]<=p.tangledATR);
-      if (tangled) return "tangled";
+      const tangledAt=i=>{
+        if (!slowMAIsStable(ma,atr,i,p)) return false;
+        for (let k=0;k<p.tangledBars;k++) {
+          const j=i-k;
+          if (j<=peak.index || gap[j]===null || ratio[j]===null ||
+              contraction(j)<p.tangledRetracement || ratio[j]>p.tangledATR) return false;
+        }
+        return true;
+      };
+      // 三線曾在近 10 根內糾纏，MA30 由平緩/下降轉為上升；
+      // 即使間距已開始放大，仍可納入，但不能已超出 2 倍 ATR。
+      const w=p.turnSlopeBars;
+      const fast=ma[0];
+      const validFast=i=>i>=0 && Number.isFinite(fast[i]);
+      if (ratio[last]<=p.turnATR && validFast(last-w) &&
+          fast[last]>fast[last-1] &&
+          fast[last]-fast[last-w]>p.turnMinATR*atr[last]) {
+        for (let i=last;i>=Math.max(peak.index+1,last-p.turnRecentBars+1);i--) {
+          if (!validFast(i-2*w) || !(atr[i]>0)) continue;
+          const after=fast[i]-fast[i-w];
+          const before=fast[i-w]-fast[i-2*w];
+          if (after<=p.turnMinATR*atr[i] || before>p.flatATR*atr[i] ||
+              after<=before || fast[i]<=fast[i-1]) continue;
+          for (let j=i;j>=Math.max(peak.index+1,last-p.turnLookback+1);j--) {
+            if (tangledAt(j)) return "turning";
+          }
+        }
+      }
+      if (tangledAt(last)) return "tangled";
+
       let shrinking=0;
       for (let i=last-p.shrinkWindow+1;i<=last;i++) {
         if (i>peak.index && gap[i]!==null && gap[i-1]!==null && gap[i]<gap[i-1]) shrinking++;
       }
-      if (contraction(last)>=p.enteringRetracement && ratio[last]<=p.enteringATR && shrinking>=p.shrinkCount) return "entering";
+      const z=p.slopeBars;
+      const pairATR=Math.abs(fast[last]-ma[1][last])/atr[last];
+      if (validFast(last-2*z)) {
+        const now=fast[last]-fast[last-z];
+        const before=fast[last-z]-fast[last-2*z];
+        const slowing=now<=p.flatATR*atr[last] || now<before;
+        if (contraction(last)>=p.enteringRetracement && ratio[last]<=p.enteringATR &&
+            pairATR<=p.enteringPairATR && shrinking>=p.shrinkCount && slowing) return "entering";
+      }
       return null;
+    }
+
+    // 發散回調：MA60 正規化間距；ATR14 使用 Wilder 平滑。
+    function calcPullbackState(data) {
+      const p=PULLBACK;
+      if (!data || data.length<66) return null;
+      const n=data.length;
+      const ma=[30,45,60].map(period=>{
+        const values=Array(n).fill(null);
+        calcMA(data,period).forEach((v,i)=>{values[i+period-1]=v.value;});
+        return values;
+      });
+      const atr=Array(n).fill(null), gap=Array(n).fill(null), ratio=Array(n).fill(null);
+      let sum=0;
+      for (let i=0;i<n;i++) {
+        const b=data[i], prev=i?data[i-1].close:b.close;
+        const tr=Math.max(b.high-b.low,Math.abs(b.high-prev),Math.abs(b.low-prev));
+        if (i<14) {sum+=tr;if(i===13)atr[i]=sum/14;}
+        else atr[i]=(atr[i-1]*13+tr)/14;
+        if (i>=59 && ma[2][i]>0 && atr[i]>0) {
+          const vals=ma.map(m=>m[i]);
+          const width=Math.max(...vals)-Math.min(...vals);
+          gap[i]=width/ma[2][i];ratio[i]=width/atr[i];
+        }
+      }
+
+      // 歷史發散門檻維持不變；只有達到 3 ATR 的有效事件才取代上一個有效事件。
+      const start=Math.max(60,n-p.lookback);
+      let run=0, candidate=null, previousValidPeak=null, active=false;
+      for (let i=start;i<n;i++) {
+        const [a,b,c]=ma.map(m=>m[i]);
+        const growth=ma.map(m=>(m[i]-m[i-1])/m[i-1]);
+        const bullish=a>b && b>c;
+        const expanding=bullish && growth[0]>growth[1] && growth[1]>growth[2] &&
+          growth[2]>0 && gap[i]!==null && gap[i-1]!==null && gap[i]>gap[i-1];
+        run=expanding?run+1:0;
+        if (run===p.divergenceBars && !active) {active=true;candidate=null;}
+        if (active && bullish && gap[i]!==null && (!candidate || gap[i]>candidate.gap)) {
+          candidate={index:i,gap:gap[i],atrRatio:ratio[i]};
+        }
+        if (active && (!bullish || (gap[i]!==null && gap[i-1]!==null && gap[i]<gap[i-1]))) {
+          if (candidate && candidate.atrRatio>=p.peakATR) previousValidPeak=candidate;
+          active=false;
+          candidate=null;
+        }
+      }
+      const peak=active && candidate && candidate.atrRatio>=p.peakATR ? candidate : previousValidPeak;
+      return classifyPullbackState(ma,atr,gap,ratio,peak,p);
     }
 
     function findBreakout(data) {
